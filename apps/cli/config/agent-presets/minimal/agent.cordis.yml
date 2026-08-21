@@ -4,7 +4,8 @@
 # tool guidance, and later assembly listeners cannot add prompt text. Runtime
 # context snapshots are suppressed for this preset, and the model composes only
 # the persistent shell (`bash` on POSIX, `pwsh` on win32) and
-# `str_replace_editor`. Context compaction is absent.
+# `str_replace_editor`. Context compaction is provided by the `compaction`
+# group added at the bottom (local patch).
 
 - id: persona
   name: '@deepseek-ai/dsh-persona'
@@ -86,3 +87,26 @@
       name: '@deepseek-ai/dsh-tool-str-replace-editor'
       config:
         maxOutputChars: 16000
+
+# Compaction group added for the WSL minimal experiment: same group as
+# the standard preset (compaction-basic + /compact command + tool-result pruner).
+# It adds no model-facing tool and no system-prompt text.
+- id: compaction
+  name: cordis:group
+  group: true
+  isolate:
+    compaction: true
+    toolResultPruner: true
+  config:
+    - id: compaction-basic
+      name: '@deepseek-ai/dsh-compaction-basic'
+
+    - id: command-compact
+      name: '@deepseek-ai/dsh-command-compact'
+
+    - id: tool-result-pruner
+      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024

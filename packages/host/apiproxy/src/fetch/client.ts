@@ -224,8 +224,13 @@ const UNARY_VALUE_SCHEMAS: { [K in keyof RpcMethodMap]: z.ZodType<Wire<ResponseV
   'llm.discoverModels': llmDiscoverModelsValueSchema,
 }
 
-/** Default timeout for bounded unary calls (rpc-compare 2026-07-19: a hung host must not leave callers pending forever). */
-const DEFAULT_TIMEOUT_MS = 30_000
+/** Default timeout for bounded unary calls (rpc-compare 2026-07-19: a hung host must not leave callers pending forever).
+ *
+ * LOCAL PATCH (dsh-local-patches/01-client-timeout.patch): 30 s -> 10 min. A 3.7 MB
+ * uncompressed session.history over the Cloudflare tunnel routinely exceeds 30 s on
+ * mobile networks, aborting the fetch and surfacing
+ * "历史加载失败: The operation was aborted (internal)". */
+const DEFAULT_TIMEOUT_MS = 600_000
 
 /** Whether a unary call uses the transport health deadline or only caller/connection cancellation. */
 type UnaryTimeoutPolicy = 'default' | 'caller-signal-only'

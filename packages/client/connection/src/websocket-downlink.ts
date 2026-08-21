@@ -49,7 +49,11 @@ function failureFrame(error: unknown): RpcRequest<Frame> {
  * remains on HTTP.
  */
 export class WebSocketDownlinks {
-  private readonly server = new WebSocketServer({ noServer: true })
+  // LOCAL PATCH (dsh-local-patches/02-ws-deflate.patch): compress WS frames — the
+  // /api/events.mux and /api/events.host downlinks were fully uncompressed, making
+  // live event streams stutter over the Cloudflare tunnel. Frames under 256 bytes
+  // stay raw to save CPU.
+  private readonly server = new WebSocketServer({ noServer: true, perMessageDeflate: { threshold: 256 } })
   private readonly pumps = new Set<Promise<void>>()
 
   /** @param api - host API supplying the typed event streams. */
